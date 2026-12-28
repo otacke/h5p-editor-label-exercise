@@ -40,9 +40,11 @@ const parseString = (text) => {
   if (text === null || text === undefined) {
     return '';
   }
-  const div = document.createElement('div');
-  div.innerHTML = text;
-  return div.textContent;
+
+  // Template content is inert, so no scripts or event handlers will run while parsing
+  const template = document.createElement('template');
+  template.innerHTML = text;
+  return template.content.textContent;
 };
 
 /**

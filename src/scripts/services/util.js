@@ -1,5 +1,3 @@
-import { decode } from 'he';
-
 /** @constant {WeakMap} CLICKCOUNTS WeakMap to store click counts. */
 const CLICKCOUNTS = new WeakMap();
 
@@ -122,24 +120,6 @@ export const parseFloatWithFallback = (value, fallback = 0) => {
 };
 
 /**
- * HTML decode and strip HTML.
- * @param {string|object} html html.
- * @returns {string} html value.
- */
-export const purifyHTML = (html) => {
-  if (typeof html !== 'string') {
-    return '';
-  }
-
-  let text = decode(html);
-  const div = document.createElement('div');
-  div.innerHTML = text;
-  text = div.textContent || div.innerText || '';
-
-  return text;
-};
-
-/**
  * Split solution string into array of solutions.
  * Uses unescaped slashes as separators and may contain escaped slashes.
  * @param {string} solutionString Solution string.
@@ -147,4 +127,28 @@ export const purifyHTML = (html) => {
  */
 export const splitSolutionString = (solutionString = '') => {
   return solutionString.split(/(?<!\\)\//).map((solution) => solution.replace(/\\\//g, '/').trim());
+};
+
+/**
+ * Decode HTML entities and strip HTML tags until none are left, so the result is safe as text and as HTML.
+ * @param {string} input Text, may contain HTML and HTML entities.
+ * @returns {string} Plain text.
+ */
+export const toPlainText = (input) => {
+  if (typeof input !== 'string') {
+    return '';
+  }
+
+  // Template content is inert, so no scripts or event handlers will run while parsing
+  const template = document.createElement('template');
+
+  let text = input;
+  let previousText;
+  do {
+    previousText = text;
+    template.innerHTML = previousText;
+    text = template.content.textContent;
+  } while (text !== previousText);
+
+  return text;
 };
